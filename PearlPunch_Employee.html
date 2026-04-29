@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1a2e">
+<title>PearlPunch – Employee</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f0f1a;--card:#1a1a2e;--card2:#22223a;--brd:#2e2e50;
+  --txt:#f0eeff;--txt2:#8888aa;
+  --green:#00e5a0;--green2:#00b87a;--green-dim:rgba(0,229,160,0.12);
+  --red:#ff5e7e;--red-dim:rgba(255,94,126,0.12);
+  --gold:#ffd166;--gold-dim:rgba(255,209,102,0.12);
+  --blue:#5eb8ff;--blue-dim:rgba(94,184,255,0.12);
+  --purple:#b39dff;--purple-dim:rgba(179,157,255,0.12);
+  --orange:#ff9a3c;--orange-dim:rgba(255,154,60,0.12);
+}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);
+  padding:16px;
+  border-bottom:1px solid var(--brd);
+  position:sticky;top:0;z-index:50;
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.brand-name{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;letter-spacing:-0.5px;color:var(--txt)}
+.brand-name span{color:var(--green)}
+.brand-sub{font-size:10px;color:var(--txt2);letter-spacing:.5px;text-transform:uppercase}
+.time-pill{font-family:'DM Mono',monospace;font-size:12px;background:rgba(255,255,255,0.06);padding:6px 12px;border-radius:20px;color:var(--green);border:1px solid var(--brd)}
+
+/* SYNC BAR */
+.sync-bar{background:#16213e;padding:5px 16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--txt2);border-bottom:1px solid var(--brd)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 6px var(--green)}
+.sync-dot.offline{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+
+/* CONTENT */
+.content{padding:14px;max-width:480px;margin:0 auto}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:14px;border:1px solid var(--brd);padding:14px;text-align:center}
+.stat-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--txt)}
+.stat-lbl{font-size:10px;color:var(--txt2);margin-top:2px;text-transform:uppercase;letter-spacing:.6px}
+
+/* EMPLOYEE CARDS */
+.emp-grid{display:flex;flex-direction:column;gap:12px}
+.emp-card{background:var(--card);border-radius:16px;border:1px solid var(--brd);padding:16px;transition:border-color .2s}
+.emp-card.clocked-in{border-color:rgba(0,229,160,0.3);background:linear-gradient(135deg,#1a1a2e,#0f2a22)}
+.emp-card.on-break{border-color:rgba(255,209,102,0.3);background:linear-gradient(135deg,#1a1a2e,#2a2210)}
+.emp-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:#fff;flex-shrink:0}
+.emp-name{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+.emp-role{font-size:12px;color:var(--txt2);margin-top:2px}
+.status-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;letter-spacing:.2px}
+.status-pill.in{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,229,160,0.2)}
+.status-pill.out{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,94,126,0.2)}
+.status-pill.break{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(255,209,102,0.2)}
+.status-pill.away{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,154,60,0.2)}
+.status-pill.meeting{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(94,184,255,0.2)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.elapsed{font-family:'DM Mono',monospace;font-size:13px;color:var(--green);font-weight:500}
+.elapsed.break-time{color:var(--gold)}
+
+/* ACTION BUTTONS */
+.actions{display:flex;flex-direction:column;gap:8px}
+.actions-row{display:grid;gap:8px}
+.actions-row.cols2{grid-template-columns:1fr 1fr}
+.actions-row.cols4{grid-template-columns:1fr 1fr 1fr 1fr}
+.btn{padding:11px 14px;border-radius:12px;border:none;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;letter-spacing:.1px}
+.btn:active{transform:scale(0.95);opacity:.85}
+.btn-in{background:var(--green);color:#0f1a14}
+.btn-out{background:var(--red);color:#fff}
+.btn-lunch{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(255,209,102,0.25)}
+.btn-break{background:rgba(179,157,255,0.12);color:var(--purple);border:1px solid rgba(179,157,255,0.25)}
+.btn-away{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,154,60,0.25)}
+.btn-meeting{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(94,184,255,0.25)}
+.btn-resume{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,229,160,0.25)}
+.btn-sm{padding:8px 12px;font-size:12px;border-radius:10px}
+
+/* BREAK HISTORY */
+.break-list{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.break-item{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--txt2);background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:8px}
+.break-icon{font-size:13px;flex-shrink:0}
+.break-dur{font-family:'DM Mono',monospace;margin-left:auto;color:var(--txt);font-size:11px}
+
+/* OVERLAY / BOTTOM SHEET */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.sheet{background:#1a1a2e;border-radius:24px 24px 0 0;padding:20px 18px 40px;width:100%;max-width:480px;border-top:1px solid var(--brd);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;background:var(--brd);border-radius:2px;margin:0 auto 20px}
+.close-btn{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);cursor:pointer;font-size:14px;color:var(--txt2);display:flex;align-items:center;justify-content:center}
+.sheet h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.sheet p{font-size:13px;color:var(--txt2);margin-bottom:20px}
+.emp-badge{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,0.05);border-radius:12px;padding:12px;margin-bottom:18px;border:1px solid var(--brd)}
+.pin-display{font-family:'DM Mono',monospace;font-size:30px;letter-spacing:12px;padding:14px;background:rgba(255,255,255,0.04);border-radius:12px;border:1px solid var(--brd);text-align:center;margin-bottom:14px;min-height:60px;color:var(--green)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;margin:0 auto}
+.pin-btn{padding:17px;border-radius:13px;border:1px solid var(--brd);background:rgba(255,255,255,0.04);font-size:22px;font-weight:500;cursor:pointer;font-family:'DM Mono',monospace;text-align:center;color:var(--txt);transition:all .1s}
+.pin-btn:active{background:rgba(0,229,160,0.15);border-color:var(--green);transform:scale(0.92)}
+.pin-btn.ok{background:var(--green);color:#0f1a14;border-color:var(--green);font-size:14px;font-weight:700}
+.pin-btn.clr{background:rgba(255,255,255,0.04);color:var(--txt2);font-size:12px;font-weight:600}
+.alert{padding:10px 14px;border-radius:10px;font-size:13px;margin:10px 0;font-weight:500}
+.alert.error{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,94,126,0.2)}
+.alert.success{background:var(--green-dim);color:var(--green)}
+.empty{text-align:center;padding:3rem 1rem;color:var(--txt2);font-size:14px}
+.empty-icon{font-size:40px;margin-bottom:10px}
+
+/* TOAST */
+#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a1a2e;color:var(--txt);padding:12px 20px;border-radius:14px;font-size:13px;font-weight:500;z-index:999;transition:all .3s;white-space:nowrap;pointer-events:none;opacity:0;border:1px solid var(--brd);box-shadow:0 8px 30px rgba(0,0,0,0.4)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-mark">👊</div>
+      <div>
+        <div class="brand-name">Pearl<span>Punch</span></div>
+        <div class="brand-sub">🇺🇬 Employee Terminal</div>
+      </div>
+    </div>
+    <div class="time-pill" id="live-clock">--:--:--</div>
+  </div>
+</div>
+<div class="sync-bar">
+  <span><span class="sync-dot" id="sync-dot"></span><span id="sync-status">Connecting...</span></span>
+  <span id="pending-count" style="font-size:10px;color:var(--gold)"></span>
+</div>
+
+<div class="content">
+  <div class="stats-row">
+    <div class="stat"><div class="stat-val" id="s-in" style="color:var(--green)">0</div><div class="stat-lbl">Punched In</div></div>
+    <div class="stat"><div class="stat-val" id="s-hrs" style="color:var(--gold)">0h</div><div class="stat-lbl">Today's Hours</div></div>
+  </div>
+  <div id="emp-grid" class="emp-grid">
+    <div class="empty"><div class="empty-icon">⏳</div>Loading staff...</div>
+  </div>
+</div>
+
+<!-- PIN SHEET -->
+<div class="overlay" id="overlay-clock">
+  <div class="sheet" style="position:relative">
+    <div class="sheet-handle"></div>
+    <button class="close-btn" onclick="closeOverlay()">✕</button>
+    <div class="emp-badge" id="clock-emp-badge"></div>
+    <h2 id="clock-title">Enter PIN</h2>
+    <p id="clock-sub"></p>
+    <div class="pin-display" id="pin-display">_ _ _ _</div>
+    <div class="pin-pad">
+      <button class="pin-btn" onclick="addPin('1')">1</button>
+      <button class="pin-btn" onclick="addPin('2')">2</button>
+      <button class="pin-btn" onclick="addPin('3')">3</button>
+      <button class="pin-btn" onclick="addPin('4')">4</button>
+      <button class="pin-btn" onclick="addPin('5')">5</button>
+      <button class="pin-btn" onclick="addPin('6')">6</button>
+      <button class="pin-btn" onclick="addPin('7')">7</button>
+      <button class="pin-btn" onclick="addPin('8')">8</button>
+      <button class="pin-btn" onclick="addPin('9')">9</button>
+      <button class="pin-btn clr" onclick="clearPin()">CLR</button>
+      <button class="pin-btn" onclick="addPin('0')">0</button>
+      <button class="pin-btn ok" onclick="submitPin()">✓ OK</button>
+    </div>
+    <div id="clock-alert"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://qkreldhsltflwqsfhrlf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Mq4yyvvAGC76vlbu99aNhA_nxIyL5q2';
+const COLORS = ['#00b87a','#5eb8ff','#ffd166','#ff5e7e','#b39dff','#ff9a3c','#00e5a0','#e76f51'];
+
+const ACTIVITY_TYPES = {
+  'shift_in':  { label: 'Punched In',      icon: '✅', btnClass: 'btn-in' },
+  'shift_out': { label: 'Punched Out',     icon: '🔴', btnClass: 'btn-out' },
+  'lunch_start':   { label: 'Lunch Break',     icon: '🍽️', btnClass: 'btn-lunch' },
+  'break_start':   { label: 'Tea Break',       icon: '☕', btnClass: 'btn-break' },
+  'away_start':    { label: 'Away from Site',  icon: '🚗', btnClass: 'btn-away' },
+  'meeting_start': { label: 'In Meeting',      icon: '📋', btnClass: 'btn-meeting' },
+  'resume':        { label: 'Resumed Work',    icon: '▶️', btnClass: 'btn-resume' },
+};
+
+let employees = [], logs = [], activities = [], currentPin = '', clockTarget = null, isOnline = false;
+
+function saveLocal() {
+  localStorage.setItem('pp_emp', JSON.stringify(employees));
+  localStorage.setItem('pp_logs', JSON.stringify(logs));
+  localStorage.setItem('pp_acts', JSON.stringify(activities));
+}
+function loadLocal() {
+  try { employees = JSON.parse(localStorage.getItem('pp_emp') || '[]'); } catch(e) { employees = []; }
+  try { logs = JSON.parse(localStorage.getItem('pp_logs') || '[]'); } catch(e) { logs = []; }
+  try { activities = JSON.parse(localStorage.getItem('pp_acts') || '[]'); } catch(e) { activities = []; }
+}
+
+async function sbFetch(path, opts = {}) {
+  const res = await fetch(SUPABASE_URL + path, {
+    ...opts,
+    headers: {
+      'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json', 'Prefer': 'return=representation',
+      ...(opts.headers || {})
+    }
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const t = await res.text(); return t ? JSON.parse(t) : [];
+}
+
+async function checkOnline() {
+  try { await sbFetch('/rest/v1/employees?limit=1&select=id'); isOnline = true; }
+  catch(e) { isOnline = false; }
+  updateSyncBar();
+}
+
+function updateSyncBar() {
+  document.getElementById('sync-dot').className = 'sync-dot' + (isOnline ? '' : ' offline');
+  document.getElementById('sync-status').textContent = isOnline ? 'Online – synced with PearlPunch' : 'Offline – saved locally';
+  const pending = activities.filter(a => a.pending).length;
+  document.getElementById('pending-count').textContent = pending > 0 ? `${pending} pending sync` : '';
+}
+
+async function fetchData() {
+  try {
+    const eatMidnight = new Date(ugNow()); eatMidnight.setUTCHours(0,0,0,0);
+    const utcFrom = new Date(eatMidnight.getTime() - 7*24*3600000 - 3*3600000).toISOString();
+    const [empData, logData, actData] = await Promise.all([
+      sbFetch('/rest/v1/employees?select=*&order=fname.asc'),
+      sbFetch(`/rest/v1/logs?select=*&clock_in=gte.${utcFrom}&order=clock_in.desc`),
+      sbFetch(`/rest/v1/activities?select=*&started_at=gte.${utcFrom}&order=started_at.desc`)
+    ]);
+    employees = empData.map(e => ({ id: e.id, fname: e.fname, lname: e.lname, role: e.role, pin: e.pin }));
+    const pendingLogs = logs.filter(l => l.pending);
+    const remoteLogs = logData.map(l => ({ id: l.id, empId: l.emp_id, in: l.clock_in, out: (l.clock_out && l.clock_out !== '') ? l.clock_out : null, pending: false }));
+    logs = remoteLogs.map(r => { const p = pendingLogs.find(x => x.id === r.id); return p ? p : r; });
+    pendingLogs.forEach(p => { if (!logs.find(l => l.id === p.id)) logs.push(p); });
+    const pendingActs = activities.filter(a => a.pending);
+    activities = actData.map(a => ({ id: a.id, empId: a.emp_id, type: a.activity_type, startedAt: a.started_at, endedAt: a.ended_at || null, pending: false }));
+    pendingActs.forEach(p => { if (!activities.find(a => a.id === p.id)) activities.push(p); });
+    isOnline = true; saveLocal();
+  } catch(e) { isOnline = false; loadLocal(); }
+  updateSyncBar();
+}
+
+// ── TIME ──
+function ugNow() { return new Date(Date.now() + 3*3600000); }
+function toEAT(iso) { return new Date(new Date(iso).getTime() + 3*3600000); }
+function fmtTimeShort(iso) {
+  const d = toEAT(iso); let h = d.getUTCHours(), m = d.getUTCMinutes();
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  return `${h}:${String(m).padStart(2,'0')} ${ap}`;
+}
+function todayStr() { return ugNow().toISOString().slice(0,10); }
+function fmtMins(m) { const h = Math.floor(m/60); const mn = Math.round(m%60); return h > 0 ? `${h}h ${mn}m` : `${mn}m`; }
+function isIn(e) { return logs.find(l => l.empId === e.id && (l.out === null || l.out === undefined || l.out === '')); }
+function getActiveActivity(e) { return activities.find(a => a.empId === e.id && !a.endedAt); }
+function initials(e) { return ((e.fname||'')[0]+(e.lname||'')[0]).toUpperCase(); }
+function colorFor(e) { return COLORS[employees.indexOf(e) % COLORS.length]; }
+
+function getStatus(e) {
+  const clocked = isIn(e);
+  if (!clocked) return 'out';
+  const act = getActiveActivity(e);
+  if (!act) return 'in';
+  if (act.type === 'lunch_start') return 'break';
+  if (act.type === 'break_start') return 'break';
+  if (act.type === 'away_start') return 'away';
+  if (act.type === 'meeting_start') return 'meeting';
+  return 'in';
+}
+
+function getStatusLabel(e) {
+  const s = getStatus(e);
+  const act = getActiveActivity(e);
+  if (s === 'out') return { label: 'Not Working', cls: 'out' };
+  if (s === 'in') return { label: 'Working', cls: 'in' };
+  if (s === 'break') return { label: act?.type === 'lunch_start' ? 'Lunch Break' : 'Tea Break', cls: 'break' };
+  if (s === 'away') return { label: 'Away from Site', cls: 'away' };
+  if (s === 'meeting') return { label: 'In Meeting', cls: 'meeting' };
+  return { label: 'Working', cls: 'in' };
+}
+
+function clockTick() {
+  const n = ugNow(); let h = n.getUTCHours(), m = n.getUTCMinutes(), s = n.getUTCSeconds();
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  document.getElementById('live-clock').textContent = `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ap}`;
+}
+
+// ── RENDER ──
+function renderClock() {
+  const g = document.getElementById('emp-grid');
+  if (!employees.length) { g.innerHTML = '<div class="empty"><div class="empty-icon">👥</div>No staff loaded.<br>Check your connection.</div>'; updateStats(); return; }
+  const today = todayStr();
+  g.innerHTML = employees.map(e => {
+    const clocked = isIn(e);
+    const activeAct = getActiveActivity(e);
+    const status = getStatus(e);
+    const { label, cls } = getStatusLabel(e);
+    let elapsed = '';
+    if (clocked) {
+      const diff = Math.floor((Date.now() - new Date(clocked.in)) / 1000);
+      elapsed = `${String(Math.floor(diff/3600)).padStart(2,'0')}:${String(Math.floor((diff%3600)/60)).padStart(2,'0')}:${String(diff%60).padStart(2,'0')}`;
+    }
+    let breakElapsed = '';
+    if (activeAct) {
+      const diff = Math.floor((Date.now() - new Date(activeAct.startedAt)) / 1000);
+      breakElapsed = `${String(Math.floor(diff/3600)).padStart(2,'0')}:${String(Math.floor((diff%3600)/60)).padStart(2,'0')}:${String(diff%60).padStart(2,'0')}`;
+    }
+    const todayActs = activities.filter(a => a.empId === e.id && a.endedAt && a.startedAt.startsWith(today));
+    const todayMins = logs.filter(l => l.empId === e.id && l.out && l.in.startsWith(today)).reduce((s,l)=>s+(new Date(l.out)-new Date(l.in))/60000,0);
+
+    // Build action buttons based on status
+    let actionBtns = '';
+    if (status === 'out') {
+      actionBtns = `<div class="actions-row"><button class="btn btn-in" onclick="openClock('${e.id}','shift_in')">👊 Punch In</button></div>`;
+    } else if (status === 'in') {
+      actionBtns = `<div class="actions">
+        <div class="actions-row cols2">
+          <button class="btn btn-out" onclick="openClock('${e.id}','shift_out')">🔴 Punch Out</button>
+          <button class="btn btn-lunch" onclick="openClock('${e.id}','lunch_start')">🍽️ Lunch</button>
+        </div>
+        <div class="actions-row cols2">
+          <button class="btn btn-break" onclick="openClock('${e.id}','break_start')">☕ Tea Break</button>
+          <button class="btn btn-away" onclick="openClock('${e.id}','away_start')">🚗 Away</button>
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-meeting" onclick="openClock('${e.id}','meeting_start')">📋 Meeting</button>
+        </div>
+      </div>`;
+    } else {
+      // On some kind of break/away/meeting
+      actionBtns = `<div class="actions-row cols2">
+        <button class="btn btn-resume" onclick="openClock('${e.id}','resume')">▶️ Resume Work</button>
+        <button class="btn btn-out" onclick="openClock('${e.id}','shift_out')">🔴 Punch Out</button>
+      </div>`;
+    }
+
+    // Recent breaks today
+    const breakHistory = todayActs.slice(0,4).map(a => {
+      const icon = a.type === 'lunch_start' ? '🍽️' : a.type === 'break_start' ? '☕' : a.type === 'away_start' ? '🚗' : a.type === 'meeting_start' ? '📋' : '▶️';
+      const lbl = a.type === 'lunch_start' ? 'Lunch' : a.type === 'break_start' ? 'Tea Break' : a.type === 'away_start' ? 'Away' : a.type === 'meeting_start' ? 'Meeting' : 'Resumed';
+      const dur = fmtMins((new Date(a.endedAt) - new Date(a.startedAt)) / 60000);
+      return `<div class="break-item"><span class="break-icon">${icon}</span><span>${lbl} · ${fmtTimeShort(a.startedAt)}</span><span class="break-dur">${dur}</span></div>`;
+    }).join('');
+
+    return `<div class="emp-card ${status === 'in' ? 'clocked-in' : status !== 'out' ? 'on-break' : ''}">
+      <div class="emp-top">
+        <div class="avatar" style="background:${colorFor(e)};width:46px;height:46px;font-size:16px">${initials(e)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="emp-name">${e.fname} ${e.lname}</div>
+          <div class="emp-role">${e.role || 'Staff'}</div>
+          ${todayMins > 0 ? `<div style="font-size:10px;color:var(--txt2);margin-top:2px">Today: ${fmtMins(todayMins)}</div>` : ''}
+        </div>
+      </div>
+      <div class="status-row">
+        <span class="status-pill ${cls}"><span class="status-dot"></span>${label}</span>
+        <div>
+          ${clocked ? `<div class="elapsed ${status !== 'in' && status !== 'out' ? 'break-time' : ''}" data-emp="${e.id}">${activeAct ? breakElapsed : elapsed}</div>` : ''}
+          ${clocked && activeAct ? `<div style="font-size:10px;color:var(--txt2);text-align:right">shift: ${elapsed}</div>` : ''}
+        </div>
+      </div>
+      ${actionBtns}
+      ${breakHistory ? `<div class="break-list">${breakHistory}</div>` : ''}
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function updateStats() {
+  const today = todayStr();
+  const inNow = employees.filter(e => isIn(e)).length;
+  let todayMins = 0;
+  logs.filter(l => l.out && l.in.startsWith(today)).forEach(l => { todayMins += (new Date(l.out) - new Date(l.in)) / 60000; });
+  document.getElementById('s-in').textContent = inNow;
+  document.getElementById('s-hrs').textContent = (Math.round(todayMins/60*10)/10) + 'h';
+}
+
+// ── PIN / ACTIONS ──
+function openClock(id, action) {
+  clockTarget = { id, action }; currentPin = ''; updatePinDisplay();
+  const e = employees.find(x => x.id === id);
+  const info = ACTIVITY_TYPES[action] || { label: action, icon: '⏱' };
+  document.getElementById('clock-emp-badge').innerHTML = `<div class="avatar" style="background:${colorFor(e)};width:38px;height:38px;border-radius:10px;font-size:14px">${initials(e)}</div><div><div style="font-weight:600;font-size:15px;font-family:'Syne',sans-serif">${e.fname} ${e.lname}</div><div style="font-size:12px;color:var(--txt2)">${e.role || 'Staff'}</div></div>`;
+  document.getElementById('clock-title').textContent = `${info.icon} ${info.label}`;
+  document.getElementById('clock-sub').textContent = 'Enter your 4-digit PIN to confirm';
+  document.getElementById('clock-alert').innerHTML = '';
+  document.getElementById('overlay-clock').classList.add('show');
+}
+
+function addPin(d) { if (currentPin.length < 4) { currentPin += d; updatePinDisplay(); if (currentPin.length === 4) setTimeout(submitPin, 300); } }
+function clearPin() { currentPin = ''; updatePinDisplay(); }
+function updatePinDisplay() {
+  const filled = currentPin.split('').map(() => '●').join(' ');
+  const empty = Array(4 - currentPin.length).fill('_').join(' ');
+  document.getElementById('pin-display').textContent = (filled + (currentPin.length > 0 && currentPin.length < 4 ? ' ' : '') + empty).trim() || '_ _ _ _';
+}
+
+async function submitPin() {
+  const e = employees.find(x => x.id === clockTarget.id);
+  const al = document.getElementById('clock-alert');
+  if (currentPin !== e.pin) { al.innerHTML = '<div class="alert error">❌ Wrong PIN. Try again.</div>'; currentPin = ''; updatePinDisplay(); return; }
+  const now = new Date().toISOString();
+  const action = clockTarget.action;
+  const info = ACTIVITY_TYPES[action] || {};
+
+  try {
+    if (action === 'shift_in') {
+      if (isIn(e)) { al.innerHTML = '<div class="alert error">Already punched in.</div>'; return; }
+      const log = { id: Date.now().toString(), empId: e.id, in: now, out: null, pending: true };
+      logs.push(log); saveLocal();
+      try { await sbFetch('/rest/v1/logs', { method: 'POST', body: JSON.stringify({ id: log.id, emp_id: e.id, clock_in: now, clock_out: null }) }); log.pending = false; saveLocal(); } catch(err) {}
+      closeOverlay(); renderClock(); toast(`👊 ${e.fname} punched in at ${fmtTimeShort(now)}`);
+
+    } else if (action === 'shift_out') {
+      const log = isIn(e);
+      if (!log) { al.innerHTML = '<div class="alert error">Not punched in.</div>'; return; }
+      // End any active activity first
+      const act = getActiveActivity(e);
+      if (act) { act.endedAt = now; act.pending = true; saveLocal(); try { await sbFetch(`/rest/v1/activities?id=eq.${act.id}`, { method: 'PATCH', body: JSON.stringify({ ended_at: now }) }); act.pending = false; saveLocal(); } catch(err) {} }
+      log.out = now; log.pending = true; saveLocal();
+      try { await sbFetch(`/rest/v1/logs?id=eq.${log.id}`, { method: 'PATCH', body: JSON.stringify({ clock_out: now }) }); log.pending = false; saveLocal(); } catch(err) {}
+      const mins = (new Date(log.out) - new Date(log.in)) / 60000;
+      closeOverlay(); renderClock(); toast(`🔴 ${e.fname} punched out · ${fmtMins(mins)}`);
+
+    } else if (action === 'resume') {
+      const act = getActiveActivity(e);
+      if (!act) { al.innerHTML = '<div class="alert error">No active break to end.</div>'; return; }
+      act.endedAt = now; act.pending = true; saveLocal();
+      try { await sbFetch(`/rest/v1/activities?id=eq.${act.id}`, { method: 'PATCH', body: JSON.stringify({ ended_at: now }) }); act.pending = false; saveLocal(); } catch(err) {}
+      const dur = fmtMins((new Date(act.endedAt) - new Date(act.startedAt)) / 60000);
+      closeOverlay(); renderClock(); toast(`▶️ ${e.fname} resumed · break was ${dur}`);
+
+    } else {
+      // Starting a break/away/meeting
+      if (!isIn(e)) { al.innerHTML = '<div class="alert error">Must be punched in first.</div>'; return; }
+      const existing = getActiveActivity(e);
+      if (existing) { // end previous activity first
+        existing.endedAt = now; existing.pending = true; saveLocal();
+        try { await sbFetch(`/rest/v1/activities?id=eq.${existing.id}`, { method: 'PATCH', body: JSON.stringify({ ended_at: now }) }); existing.pending = false; saveLocal(); } catch(err) {}
+      }
+      const act = { id: Date.now().toString(), empId: e.id, type: action, startedAt: now, endedAt: null, pending: true };
+      activities.push(act); saveLocal();
+      try { await sbFetch('/rest/v1/activities', { method: 'POST', body: JSON.stringify({ id: act.id, emp_id: e.id, activity_type: action, started_at: now, ended_at: null }) }); act.pending = false; saveLocal(); } catch(err) {}
+      closeOverlay(); renderClock(); toast(`${info.icon || '⏸'} ${e.fname} – ${info.label}`);
+    }
+  } catch(err) { al.innerHTML = `<div class="alert error">Error. Saved offline.</div>`; closeOverlay(); renderClock(); }
+}
+
+function closeOverlay() { document.getElementById('overlay-clock').classList.remove('show'); currentPin = ''; clockTarget = null; }
+document.getElementById('overlay-clock').addEventListener('click', function(ev) { if (ev.target === this) closeOverlay(); });
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = '1'; t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(80px)'; }, 3000);
+}
+
+// ── INIT ──
+loadLocal(); renderClock(); clockTick();
+setInterval(clockTick, 1000);
+setInterval(() => renderClock(), 5000);
+setInterval(async () => { await checkOnline(); if (isOnline) { await fetchData(); renderClock(); } }, 30000);
+(async () => { await checkOnline(); if (isOnline) await fetchData(); renderClock(); })();
+</script>
+</body>
+</html>

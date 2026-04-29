@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f1a">
+<title>PearlPunch – Manager Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f1a;--card:#1a1a2e;--card2:#22223a;--brd:#2e2e50;
+  --txt:#f0eeff;--txt2:#8888aa;
+  --green:#00e5a0;--green2:#00b87a;--green-dim:rgba(0,229,160,0.12);
+  --red:#ff5e7e;--red-dim:rgba(255,94,126,0.12);
+  --gold:#ffd166;--gold-dim:rgba(255,209,102,0.12);
+  --blue:#5eb8ff;--blue-dim:rgba(94,184,255,0.12);
+  --purple:#b39dff;--purple-dim:rgba(179,157,255,0.12);
+  --orange:#ff9a3c;--orange-dim:rgba(255,154,60,0.12);
+}
+html,body{height:100%;min-height:100vh}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt)}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--brd);flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:40px;height:40px;background:var(--green);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.brand-name{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.brand-name span{color:var(--green)}
+.brand-sub{font-size:11px;color:var(--txt2);letter-spacing:.5px;text-transform:uppercase}
+.header-right{display:flex;align-items:center;gap:10px}
+.time-pill{font-family:'DM Mono',monospace;font-size:12px;background:rgba(255,255,255,0.06);padding:6px 14px;border-radius:20px;color:var(--green);border:1px solid var(--brd)}
+.refresh-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--brd);background:rgba(255,255,255,0.05);color:var(--txt2);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.refresh-btn:hover{border-color:var(--green);color:var(--green)}
+
+/* SYNC BAR */
+.sync-bar{background:#16213e;padding:5px 24px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--txt2);border-bottom:1px solid var(--brd)}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px;box-shadow:0 0 6px var(--green)}
+.sync-dot.offline{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+
+/* LAYOUT */
+.main{max-width:1100px;margin:0 auto;padding:20px}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--brd);width:fit-content}
+.tab{padding:8px 18px;border-radius:10px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;color:var(--txt2);background:transparent;transition:all .2s}
+.tab.active{background:var(--green);color:#0f1a14;font-weight:600}
+.view{display:none}
+.view.active{display:block}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--card);border-radius:14px;border:1px solid var(--brd);padding:16px;text-align:center}
+.stat-val{font-family:'Syne',sans-serif;font-size:30px;font-weight:700}
+.stat-lbl{font-size:10px;color:var(--txt2);margin-top:3px;text-transform:uppercase;letter-spacing:.6px}
+
+/* CARDS */
+.card{background:var(--card);border-radius:16px;border:1px solid var(--brd);padding:18px 20px;margin-bottom:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.card-header h2{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin:0}
+
+/* LIVE GRID */
+.live-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.emp-live-card{background:var(--card2);border-radius:14px;border:1px solid var(--brd);padding:14px;transition:border-color .2s}
+.emp-live-card.in{border-color:rgba(0,229,160,0.25)}
+.emp-live-card.break,.emp-live-card.away,.emp-live-card.meeting{border-color:rgba(255,209,102,0.25)}
+.emp-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.avatar{border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:#fff;flex-shrink:0}
+.emp-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700}
+.emp-role{font-size:11px;color:var(--txt2);margin-top:1px}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px}
+.status-pill.in{background:var(--green-dim);color:var(--green);border:1px solid rgba(0,229,160,0.2)}
+.status-pill.out{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,94,126,0.2)}
+.status-pill.break{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(255,209,102,0.2)}
+.status-pill.away{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,154,60,0.2)}
+.status-pill.meeting{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(94,184,255,0.2)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.elapsed{font-family:'DM Mono',monospace;font-size:13px;color:var(--green);margin-top:6px}
+.elapsed.break-c{color:var(--gold)}
+.since-lbl{font-size:10px;color:var(--txt2);margin-top:2px}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:10px 12px;color:var(--txt2);font-weight:600;border-bottom:1px solid var(--brd);font-size:11px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.tag{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+.tag.complete{background:var(--green-dim);color:var(--green)}
+.tag.active{background:var(--gold-dim);color:var(--gold)}
+.tag.lunch{background:var(--gold-dim);color:var(--gold)}
+.tag.tea{background:var(--purple-dim);color:var(--purple)}
+.tag.away{background:var(--orange-dim);color:var(--orange)}
+.tag.meeting{background:var(--blue-dim);color:var(--blue)}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:10px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:scale(0.97)}
+.btn-green{background:var(--green);color:#0f1a14;font-weight:600}
+.btn-ghost{background:rgba(255,255,255,0.05);border:1px solid var(--brd);color:var(--txt2)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,94,126,0.2)}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:8px}
+.btn-export{background:var(--card2);border:1px solid var(--brd);color:var(--txt);font-size:12px;padding:7px 14px;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-export:hover{border-color:var(--green);color:var(--green)}
+
+/* FORM */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.overlay.show{display:flex}
+.modal{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:440px;border:1px solid var(--brd);position:relative}
+.modal h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:18px}
+.close-btn{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);cursor:pointer;font-size:14px;color:var(--txt2);display:flex;align-items:center;justify-content:center}
+.form-group{margin-bottom:13px}
+.form-label{font-size:11px;font-weight:600;color:var(--txt2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.form-input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--brd);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--txt);background:var(--card2)}
+.form-input:focus{outline:none;border-color:var(--green)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.alert{padding:10px 13px;border-radius:10px;font-size:13px;margin:8px 0;font-weight:500}
+.alert.error{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,94,126,0.2)}
+
+/* FILTERS */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-row select,.filter-row input{padding:8px 12px;border-radius:9px;border:1px solid var(--brd);font-size:12px;font-family:'DM Sans',sans-serif;background:var(--card2);color:var(--txt)}
+.filter-row select:focus,.filter-row input:focus{outline:none;border-color:var(--green)}
+
+/* REPORTS */
+.hours-bar{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;margin-top:5px;overflow:hidden}
+.hours-fill{height:100%;background:var(--green);border-radius:3px;transition:width .6s}
+.hours-fill.break-fill{background:var(--gold)}
+.emp-report-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.emp-report-row:last-child{border-bottom:none}
+
+/* ACTIVITY LEGEND */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--txt2)}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+
+.empty{text-align:center;padding:2.5rem;color:var(--txt2);font-size:14px}
+#toast{position:fixed;bottom:24px;right:24px;background:var(--card);color:var(--txt);padding:12px 18px;border-radius:12px;font-size:13px;z-index:999;transition:all .3s;opacity:0;transform:translateY(20px);pointer-events:none;border:1px solid var(--brd);box-shadow:0 8px 30px rgba(0,0,0,0.5)}
+.overflow-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){.form-row{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-mark">👊</div>
+    <div>
+      <div class="brand-name">Pearl<span>Punch</span></div>
+      <div class="brand-sub">🇺🇬 Manager Dashboard</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="time-pill" id="live-clock">--:--:-- EAT</div>
+    <button class="refresh-btn" onclick="refreshAll()">↻ Refresh</button>
+  </div>
+</div>
+<div class="sync-bar">
+  <span><span class="sync-dot" id="sync-dot"></span><span id="sync-status">Connecting...</span></span>
+  <span id="last-refresh" style="font-size:11px"></span>
+</div>
+
+<div class="main">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('live')">Live View</button>
+    <button class="tab" onclick="switchTab('employees')">Employees</button>
+    <button class="tab" onclick="switchTab('timecards')">Time Cards</button>
+    <button class="tab" onclick="switchTab('activity')">Activity Log</button>
+    <button class="tab" onclick="switchTab('reports')">Reports</button>
+  </div>
+
+  <!-- LIVE -->
+  <div class="view active" id="view-live">
+    <div class="stats-row" id="live-stats"></div>
+    <div class="card">
+      <div class="card-header"><h2>Who's In Right Now</h2><span id="live-date" style="font-size:12px;color:var(--txt2)"></span></div>
+      <div class="live-grid" id="live-grid"><div class="empty">Loading...</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Today's Punch Log</h2></div>
+      <div class="overflow-x"><div id="today-log"></div></div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEES -->
+  <div class="view" id="view-employees">
+    <div class="card">
+      <div class="card-header">
+        <h2>Staff Members</h2>
+        <button class="btn btn-green btn-sm" onclick="openAddEmp()">+ Add Employee</button>
+      </div>
+      <div class="overflow-x"><div id="emp-table"><div class="empty">Loading...</div></div></div>
+    </div>
+  </div>
+
+  <!-- TIME CARDS -->
+  <div class="view" id="view-timecards">
+    <div class="card">
+      <div class="card-header">
+        <h2>Time Cards</h2>
+        <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="filter-row">
+        <select id="tc-emp" onchange="renderTimecards()" style="min-width:140px"><option value="">All Staff</option></select>
+        <input type="date" id="tc-from" onchange="renderTimecards()">
+        <span style="font-size:12px;color:var(--txt2)">to</span>
+        <input type="date" id="tc-to" onchange="renderTimecards()">
+        <button class="btn btn-ghost btn-sm" onclick="clearTCFilters()">Clear</button>
+      </div>
+      <div class="overflow-x"><div id="tc-table"></div></div>
+    </div>
+  </div>
+
+  <!-- ACTIVITY LOG -->
+  <div class="view" id="view-activity">
+    <div class="card">
+      <div class="card-header">
+        <h2>Activity Log</h2>
+        <button class="btn-export" onclick="exportActivityCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Lunch</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--purple)"></div>Tea Break</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Away from Site</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>Meeting</div>
+      </div>
+      <div class="filter-row">
+        <select id="act-emp" onchange="renderActivity()" style="min-width:140px"><option value="">All Staff</option></select>
+        <select id="act-type" onchange="renderActivity()">
+          <option value="">All Types</option>
+          <option value="lunch_start">Lunch</option>
+          <option value="break_start">Tea Break</option>
+          <option value="away_start">Away from Site</option>
+          <option value="meeting_start">Meeting</option>
+        </select>
+        <input type="date" id="act-from" onchange="renderActivity()">
+        <button class="btn btn-ghost btn-sm" onclick="clearActFilters()">Clear</button>
+      </div>
+      <div class="overflow-x"><div id="act-table"></div></div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="view" id="view-reports">
+    <div class="stats-row" id="report-stats"></div>
+    <div class="card">
+      <div class="card-header">
+        <h2>Hours Summary</h2>
+        <select id="report-week" onchange="renderReports()" style="padding:7px 12px;border-radius:9px;border:1px solid var(--brd);font-size:12px;font-family:'DM Sans',sans-serif;background:var(--card2);color:var(--txt)">
+          <option value="0">This week</option>
+          <option value="1">Last week</option>
+          <option value="2">2 weeks ago</option>
+        </select>
+      </div>
+      <div id="report-summary"></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>Break Summary (This Week)</h2></div>
+      <div id="break-summary"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT EMPLOYEE -->
+<div class="overlay" id="overlay-emp">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <h2 id="modal-title">Add Employee</h2>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="e-fname" placeholder="e.g. Amara"></div>
+      <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="e-lname" placeholder="e.g. Nakato"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Job Title</label><input class="form-input" id="e-role" placeholder="e.g. Sales Associate"></div>
+    <div class="form-group"><label class="form-label">Employee ID</label><input class="form-input" id="e-id" placeholder="e.g. UG-001"></div>
+    <div class="form-group"><label class="form-label">4-Digit PIN</label><input class="form-input" id="e-pin" type="tel" maxlength="4" placeholder="e.g. 1234" inputmode="numeric"></div>
+    <div id="emp-alert"></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()" style="flex:1">Cancel</button>
+      <button class="btn btn-green" onclick="saveEmployee()" id="save-btn" style="flex:2">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://qkreldhsltflwqsfhrlf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Mq4yyvvAGC76vlbu99aNhA_nxIyL5q2';
+const COLORS = ['#00b87a','#5eb8ff','#ffd166','#ff5e7e','#b39dff','#ff9a3c','#00e5a0','#e76f51'];
+
+let employees = [], logs = [], activities = [], editingEmpId = null, isOnline = false;
+
+const ACT_META = {
+  lunch_start:   { label: 'Lunch Break',    icon: '🍽️', tagCls: 'lunch' },
+  break_start:   { label: 'Tea Break',      icon: '☕',  tagCls: 'tea' },
+  away_start:    { label: 'Away from Site', icon: '🚗',  tagCls: 'away' },
+  meeting_start: { label: 'Meeting',        icon: '📋',  tagCls: 'meeting' },
+  resume:        { label: 'Resumed',        icon: '▶️',  tagCls: 'complete' },
+};
+
+async function sbFetch(path, opts = {}) {
+  const res = await fetch(SUPABASE_URL + path, {
+    ...opts,
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...(opts.headers||{}) }
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const t = await res.text(); return t ? JSON.parse(t) : [];
+}
+
+function ugNow() { return new Date(Date.now() + 3*3600000); }
+function toEAT(iso) { return new Date(new Date(iso).getTime() + 3*3600000); }
+function fmtTimeShort(iso) {
+  const d = toEAT(iso); let h = d.getUTCHours(), m = d.getUTCMinutes();
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h%12||12;
+  return `${h}:${String(m).padStart(2,'0')} ${ap}`;
+}
+function fmtDate(iso) {
+  const d = toEAT(iso);
+  return `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]}`;
+}
+function todayStr() { return ugNow().toISOString().slice(0,10); }
+function fmtMins(m) { const h=Math.floor(m/60); const mn=Math.round(m%60); return h>0?`${h}h ${mn}m`:`${mn}m`; }
+function isIn(e) { return logs.find(l => l.emp_id===e.id && (l.clock_out===null||l.clock_out===undefined||l.clock_out==='')); }
+function getActiveAct(e) { return activities.find(a => a.emp_id===e.id && !a.ended_at); }
+function initials(e) { return ((e.fname||'')[0]+(e.lname||'')[0]).toUpperCase(); }
+function colorFor(e) { return COLORS[employees.findIndex(x=>x.id===e.id) % COLORS.length]; }
+
+function getStatus(e) {
+  if (!isIn(e)) return 'out';
+  const a = getActiveAct(e);
+  if (!a) return 'in';
+  if (a.activity_type==='lunch_start') return 'break';
+  if (a.activity_type==='break_start') return 'break';
+  if (a.activity_type==='away_start') return 'away';
+  if (a.activity_type==='meeting_start') return 'meeting';
+  return 'in';
+}
+
+function clockTick() {
+  const n=ugNow(); let h=n.getUTCHours(),m=n.getUTCMinutes(),s=n.getUTCSeconds();
+  const ap=h>=12?'PM':'AM'; h=h%12||12;
+  document.getElementById('live-clock').textContent=`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ap} EAT`;
+}
+
+async function fetchAll() {
+  try {
+    const [empData, logData, actData] = await Promise.all([
+      sbFetch('/rest/v1/employees?select=*&order=fname.asc'),
+      sbFetch('/rest/v1/logs?select=*&order=clock_in.desc&limit=1000'),
+      sbFetch('/rest/v1/activities?select=*&order=started_at.desc&limit=2000')
+    ]);
+    employees = empData;
+    logs = logData.map(l => ({ ...l, clock_out: (l.clock_out && l.clock_out!=='') ? l.clock_out : null }));
+    activities = actData.map(a => ({ ...a, ended_at: (a.ended_at && a.ended_at!=='') ? a.ended_at : null }));
+    isOnline = true;
+    document.getElementById('last-refresh').textContent = 'Refreshed ' + fmtTimeShort(new Date().toISOString());
+  } catch(e) { isOnline = false; }
+  document.getElementById('sync-dot').className = 'sync-dot' + (isOnline ? '' : ' offline');
+  document.getElementById('sync-status').textContent = isOnline ? 'Live – connected to PearlPunch' : 'Offline';
+  updateFilterSelects();
+}
+
+async function refreshAll() {
+  await fetchAll();
+  const names = ['live','employees','timecards','activity','reports'];
+  const idx = [...document.querySelectorAll('.tab')].findIndex(t => t.classList.contains('active'));
+  if (idx >= 0) renderTab(names[idx]);
+  toast('↻ Refreshed');
+}
+
+function renderTab(t) {
+  if (t==='live') renderLive();
+  if (t==='employees') renderEmployees();
+  if (t==='timecards') renderTimecards();
+  if (t==='activity') renderActivity();
+  if (t==='reports') renderReports();
+}
+
+function switchTab(t) {
+  ['live','employees','timecards','activity','reports'].forEach((v,i) => {
+    document.getElementById('view-'+v).classList.toggle('active', v===t);
+    document.querySelectorAll('.tab')[i].classList.toggle('active', v===t);
+  });
+  renderTab(t);
+}
+
+function updateFilterSelects() {
+  ['tc-emp','act-emp'].forEach(id => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '<option value="">All Staff</option>' + employees.map(e => `<option value="${e.id}">${e.fname} ${e.lname}</option>`).join('');
+    sel.value = cur;
+  });
+}
+
+// ── LIVE VIEW ──
+function renderLive() {
+  const today = todayStr();
+  const inNow = employees.filter(e => isIn(e));
+  const todayLogs = logs.filter(l => l.clock_in && toEAT(l.clock_in).toISOString().startsWith(today));
+  let todayMins = 0;
+  todayLogs.filter(l => l.clock_out).forEach(l => { todayMins += (new Date(l.clock_out)-new Date(l.clock_in))/60000; });
+  inNow.forEach(e => { const l=isIn(e); if(l) todayMins += (Date.now()-new Date(l.clock_in))/60000; });
+  const onBreak = employees.filter(e => { const s=getStatus(e); return s==='break'||s==='away'||s==='meeting'; }).length;
+
+  document.getElementById('live-stats').innerHTML = `
+    <div class="stat"><div class="stat-val">${employees.length}</div><div class="stat-lbl">Total Staff</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--green)">${inNow.length}</div><div class="stat-lbl">Punched In</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--gold)">${onBreak}</div><div class="stat-lbl">On Break/Away</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--red)">${employees.length-inNow.length}</div><div class="stat-lbl">Not Working</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--gold)">${Math.round(todayMins/60*10)/10}h</div><div class="stat-lbl">Today's Hours</div></div>`;
+
+  document.getElementById('live-date').textContent = fmtDate(new Date().toISOString()) + ' · EAT';
+
+  if (!employees.length) { document.getElementById('live-grid').innerHTML = '<div class="empty">No employees yet.</div>'; }
+  else {
+    document.getElementById('live-grid').innerHTML = employees.map(e => {
+      const clocked = isIn(e);
+      const act = getActiveAct(e);
+      const status = getStatus(e);
+      const statusLabels = { in:'Working', out:'Not Working', break: act?.activity_type==='lunch_start'?'Lunch Break':'Tea Break', away:'Away from Site', meeting:'In Meeting' };
+      let elapsed='', breakElapsed='';
+      if (clocked) {
+        const d=Math.floor((Date.now()-new Date(clocked.clock_in))/1000);
+        elapsed=`${String(Math.floor(d/3600)).padStart(2,'0')}:${String(Math.floor((d%3600)/60)).padStart(2,'0')}:${String(d%60).padStart(2,'0')}`;
+      }
+      if (act) {
+        const d=Math.floor((Date.now()-new Date(act.started_at))/1000);
+        breakElapsed=`${String(Math.floor(d/3600)).padStart(2,'0')}:${String(Math.floor((d%3600)/60)).padStart(2,'0')}:${String(d%60).padStart(2,'0')}`;
+      }
+      return `<div class="emp-live-card ${status}">
+        <div class="emp-top">
+          <div class="avatar" style="background:${colorFor(e)};width:40px;height:40px;font-size:14px">${initials(e)}</div>
+          <div><div class="emp-name">${e.fname} ${e.lname}</div><div class="emp-role">${e.role||'Staff'}</div></div>
+        </div>
+        <span class="status-pill ${status}"><span class="status-dot"></span>${statusLabels[status]||'Working'}</span>
+        ${clocked ? `<div class="elapsed ${status!=='in'&&status!=='out'?'break-c':''}" data-emp="${e.id}">${act?breakElapsed:elapsed}</div>
+        <div class="since-lbl">${act?'break since '+fmtTimeShort(act.started_at):'since '+fmtTimeShort(clocked.clock_in)}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  const todayAll = [...todayLogs.map(l => ({ time: l.clock_in, empId: l.emp_id, label: 'Punch In', icon: '👊', type: 'in' })),
+    ...todayLogs.filter(l=>l.clock_out).map(l => ({ time: l.clock_out, empId: l.emp_id, label: 'Punch Out', icon: '🔴', type: 'out' })),
+    ...activities.filter(a => a.started_at && toEAT(a.started_at).toISOString().startsWith(today)).map(a => {
+      const m = ACT_META[a.activity_type] || { label: a.activity_type, icon: '⏸' };
+      return { time: a.started_at, empId: a.emp_id, label: m.label, icon: m.icon, type: a.activity_type };
+    })
+  ].sort((a,b) => new Date(b.time)-new Date(a.time));
+
+  document.getElementById('today-log').innerHTML = !todayAll.length ? '<div class="empty">No activity today.</div>' :
+    `<table><thead><tr><th>Employee</th><th>Time</th><th>Action</th></tr></thead><tbody>${
+      todayAll.map(ev => {
+        const e = employees.find(x=>x.id===ev.empId)||{fname:'Unknown',lname:'',id:ev.empId};
+        return `<tr><td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="background:${colorFor(e)};width:24px;height:24px;border-radius:6px;font-size:9px">${initials(e)}</div>${e.fname} ${e.lname}</div></td>
+          <td style="font-family:'DM Mono',monospace;font-size:12px">${fmtTimeShort(ev.time)}</td>
+          <td>${ev.icon} ${ev.label}</td></tr>`;
+      }).join('')
+    }</tbody></table>`;
+}
+
+// ── EMPLOYEES ──
+function renderEmployees() {
+  const c = document.getElementById('emp-table');
+  if (!employees.length) { c.innerHTML = '<div class="empty">No employees yet.</div>'; return; }
+  c.innerHTML = `<table><thead><tr><th>Name</th><th>ID</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>${
+    employees.map(e => {
+      const status = getStatus(e);
+      const statusLabels = { in:'Working', out:'Out', break:'On Break', away:'Away', meeting:'In Meeting' };
+      const sessions = logs.filter(l=>l.emp_id===e.id&&l.clock_out).length;
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="background:${colorFor(e)};width:30px;height:30px;border-radius:8px;font-size:11px">${initials(e)}</div><div><div style="font-weight:600">${e.fname} ${e.lname}</div><div style="font-size:11px;color:var(--txt2)">${sessions} sessions</div></div></div></td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${e.id}</td>
+        <td style="color:var(--txt2);font-size:13px">${e.role||'—'}</td>
+        <td><span class="tag ${status}">${statusLabels[status]||'Out'}</span></td>
+        <td><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="openEditEmp('${e.id}')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteEmp('${e.id}')">Delete</button></div></td>
+      </tr>`;
+    }).join('')
+  }</tbody></table>`;
+}
+
+function openAddEmp() {
+  editingEmpId = null;
+  document.getElementById('modal-title').textContent = 'Add Employee';
+  document.getElementById('save-btn').textContent = 'Save Employee';
+  ['e-fname','e-lname','e-role','e-id','e-pin'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('emp-alert').innerHTML = '';
+  document.getElementById('overlay-emp').classList.add('show');
+}
+function openEditEmp(id) {
+  editingEmpId = id;
+  const e = employees.find(x=>x.id===id);
+  document.getElementById('modal-title').textContent = 'Edit Employee';
+  document.getElementById('save-btn').textContent = 'Update';
+  document.getElementById('e-fname').value = e.fname;
+  document.getElementById('e-lname').value = e.lname;
+  document.getElementById('e-role').value = e.role||'';
+  document.getElementById('e-id').value = e.id;
+  document.getElementById('e-pin').value = e.pin;
+  document.getElementById('emp-alert').innerHTML = '';
+  document.getElementById('overlay-emp').classList.add('show');
+}
+async function saveEmployee() {
+  const fname=document.getElementById('e-fname').value.trim();
+  const lname=document.getElementById('e-lname').value.trim();
+  const role=document.getElementById('e-role').value.trim();
+  const id=document.getElementById('e-id').value.trim();
+  const pin=document.getElementById('e-pin').value.trim();
+  const al=document.getElementById('emp-alert');
+  if(!fname||!lname||!id||!pin){al.innerHTML='<div class="alert error">All fields except Role are required.</div>';return}
+  if(!/^\d{4}$/.test(pin)){al.innerHTML='<div class="alert error">PIN must be exactly 4 digits.</div>';return}
+  try {
+    if(editingEmpId) await sbFetch(`/rest/v1/employees?id=eq.${editingEmpId}`,{method:'PATCH',body:JSON.stringify({fname,lname,role,id,pin})});
+    else await sbFetch('/rest/v1/employees',{method:'POST',body:JSON.stringify({fname,lname,role,id,pin})});
+    closeModal(); await fetchAll(); renderEmployees(); toast(`✅ ${fname} ${lname} saved`);
+  } catch(e) { al.innerHTML=`<div class="alert error">${e.message.includes('duplicate')?'ID already exists.':'Save failed.'}</div>`; }
+}
+async function deleteEmp(id) {
+  const e=employees.find(x=>x.id===id);
+  if(!confirm(`Delete ${e.fname} ${e.lname}?`))return;
+  try { await sbFetch(`/rest/v1/employees?id=eq.${id}`,{method:'DELETE'}); await fetchAll(); renderEmployees(); toast('Removed'); } catch(e){toast('❌ Failed');}
+}
+function closeModal(){document.getElementById('overlay-emp').classList.remove('show');editingEmpId=null;}
+document.getElementById('overlay-emp').addEventListener('click',function(ev){if(ev.target===this)closeModal();});
+
+// ── TIME CARDS ──
+function renderTimecards() {
+  const ef=document.getElementById('tc-emp').value;
+  const ff=document.getElementById('tc-from').value;
+  const tf=document.getElementById('tc-to').value;
+  let filtered=logs.filter(l=>{
+    if(ef&&l.emp_id!==ef)return false;
+    if(ff&&toEAT(l.clock_in).toISOString().slice(0,10)<ff)return false;
+    if(tf&&toEAT(l.clock_in).toISOString().slice(0,10)>tf)return false;
+    return true;
+  }).sort((a,b)=>new Date(b.clock_in)-new Date(a.clock_in));
+  const c=document.getElementById('tc-table');
+  if(!filtered.length){c.innerHTML='<div class="empty">No records found.</div>';return}
+  c.innerHTML=`<table><thead><tr><th>Employee</th><th>Date</th><th>Punch In</th><th>Punch Out</th><th>Duration</th><th>Breaks</th><th>Status</th></tr></thead><tbody>${
+    filtered.map(l=>{
+      const e=employees.find(x=>x.id===l.emp_id)||{fname:'Unknown',lname:'',id:l.emp_id};
+      const dur=l.clock_out?fmtMins((new Date(l.clock_out)-new Date(l.clock_in))/60000):'—';
+      const logDate=toEAT(l.clock_in).toISOString().slice(0,10);
+      const breakCount=activities.filter(a=>a.emp_id===l.emp_id&&a.started_at.startsWith(logDate)&&a.ended_at&&a.activity_type!=='resume').length;
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="background:${colorFor(e)};width:24px;height:24px;border-radius:6px;font-size:9px">${initials(e)}</div>${e.fname} ${e.lname}</div></td>
+        <td style="font-size:12px;white-space:nowrap">${fmtDate(l.clock_in)}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${fmtTimeShort(l.clock_in)}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${l.clock_out?fmtTimeShort(l.clock_out):'<span style="color:var(--gold)">Active</span>'}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${dur}</td>
+        <td style="font-size:12px;color:var(--txt2)">${breakCount>0?breakCount+' break'+(breakCount>1?'s':''):'—'}</td>
+        <td><span class="tag ${l.clock_out?'complete':'active'}">${l.clock_out?'Done':'Active'}</span></td>
+      </tr>`;
+    }).join('')
+  }</tbody></table>`;
+}
+function clearTCFilters(){document.getElementById('tc-emp').value='';document.getElementById('tc-from').value='';document.getElementById('tc-to').value='';renderTimecards();}
+
+// ── ACTIVITY LOG ──
+function renderActivity() {
+  const ef=document.getElementById('act-emp').value;
+  const tf=document.getElementById('act-type').value;
+  const ff=document.getElementById('act-from').value;
+  let filtered=activities.filter(a=>{
+    if(a.activity_type==='resume')return false;
+    if(ef&&a.emp_id!==ef)return false;
+    if(tf&&a.activity_type!==tf)return false;
+    if(ff&&a.started_at.slice(0,10)<ff)return false;
+    return true;
+  }).sort((a,b)=>new Date(b.started_at)-new Date(a.started_at));
+  const c=document.getElementById('act-table');
+  if(!filtered.length){c.innerHTML='<div class="empty">No activity records found.</div>';return}
+  c.innerHTML=`<table><thead><tr><th>Employee</th><th>Date</th><th>Type</th><th>Started</th><th>Ended</th><th>Duration</th></tr></thead><tbody>${
+    filtered.map(a=>{
+      const e=employees.find(x=>x.id===a.emp_id)||{fname:'Unknown',lname:'',id:a.emp_id};
+      const m=ACT_META[a.activity_type]||{label:a.activity_type,icon:'⏸',tagCls:'active'};
+      const dur=a.ended_at?fmtMins((new Date(a.ended_at)-new Date(a.started_at))/60000):'—';
+      return `<tr>
+        <td><div style="display:flex;align-items:center;gap:7px"><div class="avatar" style="background:${colorFor(e)};width:24px;height:24px;border-radius:6px;font-size:9px">${initials(e)}</div>${e.fname} ${e.lname}</div></td>
+        <td style="font-size:12px;white-space:nowrap">${fmtDate(a.started_at)}</td>
+        <td><span class="tag ${m.tagCls}">${m.icon} ${m.label}</span></td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${fmtTimeShort(a.started_at)}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${a.ended_at?fmtTimeShort(a.ended_at):'<span style="color:var(--gold)">Active</span>'}</td>
+        <td style="font-family:'DM Mono',monospace;font-size:12px">${dur}</td>
+      </tr>`;
+    }).join('')
+  }</tbody></table>`;
+}
+function clearActFilters(){document.getElementById('act-emp').value='';document.getElementById('act-type').value='';document.getElementById('act-from').value='';renderActivity();}
+
+// ── REPORTS ──
+function renderReports() {
+  const wb=parseInt(document.getElementById('report-week').value)||0;
+  const ws=new Date(ugNow()); ws.setUTCDate(ws.getUTCDate()-ws.getUTCDay()-wb*7); ws.setUTCHours(0,0,0,0);
+  const we=new Date(ws); we.setUTCDate(we.getUTCDate()+7);
+  const empStats=employees.map(e=>{
+    const el=logs.filter(l=>l.emp_id===e.id&&l.clock_out);
+    const wl=el.filter(l=>new Date(l.clock_in)>=ws&&new Date(l.clock_in)<we);
+    const wMins=wl.reduce((s,l)=>s+(new Date(l.clock_out)-new Date(l.clock_in))/60000,0);
+    const tMins=el.reduce((s,l)=>s+(new Date(l.clock_out)-new Date(l.clock_in))/60000,0);
+    const wa=activities.filter(a=>a.emp_id===e.id&&a.ended_at&&new Date(a.started_at)>=ws&&new Date(a.started_at)<we&&a.activity_type!=='resume');
+    const breakMins=wa.reduce((s,a)=>s+(new Date(a.ended_at)-new Date(a.started_at))/60000,0);
+    const lunchCount=wa.filter(a=>a.activity_type==='lunch_start').length;
+    const teaCount=wa.filter(a=>a.activity_type==='break_start').length;
+    const awayCount=wa.filter(a=>a.activity_type==='away_start').length;
+    const meetCount=wa.filter(a=>a.activity_type==='meeting_start').length;
+    return{e,wMins,tMins,sessions:el.length,wSessions:wl.length,breakMins,lunchCount,teaCount,awayCount,meetCount};
+  });
+  const totW=Math.round(empStats.reduce((s,x)=>s+x.wMins,0)/60*10)/10;
+  const totT=Math.round(empStats.reduce((s,x)=>s+x.tMins,0)/60*10)/10;
+  const totB=Math.round(empStats.reduce((s,x)=>s+x.breakMins,0)/60*10)/10;
+  document.getElementById('report-stats').innerHTML=`
+    <div class="stat"><div class="stat-val">${logs.length}</div><div class="stat-lbl">Total Punches</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--green)">${totW}h</div><div class="stat-lbl">Week Hours</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--gold)">${totB}h</div><div class="stat-lbl">Week Breaks</div></div>
+    <div class="stat"><div class="stat-val" style="color:var(--txt)">${totT}h</div><div class="stat-lbl">All-Time Hours</div></div>`;
+  const maxW=Math.max(...empStats.map(x=>x.wMins),1);
+  document.getElementById('report-summary').innerHTML=!empStats.length?'<div class="empty">No data.</div>':
+    empStats.sort((a,b)=>b.wMins-a.wMins).map(({e,wMins,tMins,wSessions,sessions})=>`
+      <div class="emp-report-row">
+        <div class="avatar" style="background:${colorFor(e)};width:40px;height:40px;border-radius:11px;font-size:14px;flex-shrink:0">${initials(e)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">${e.fname} ${e.lname}</div>
+          <div style="font-size:11px;color:var(--txt2)">${e.role||'Staff'} · ${wSessions} shifts this week · ${sessions} total</div>
+          <div class="hours-bar"><div class="hours-fill" style="width:${Math.round(wMins/maxW*100)}%"></div></div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-family:'DM Mono',monospace;font-weight:600;color:var(--green);font-size:15px">${fmtMins(wMins)}</div>
+          <div style="font-size:10px;color:var(--txt2)">${fmtMins(tMins)} all-time</div>
+        </div>
+      </div>`).join('');
+
+  document.getElementById('break-summary').innerHTML=!empStats.length?'<div class="empty">No data.</div>':
+    empStats.sort((a,b)=>b.breakMins-a.breakMins).map(({e,breakMins,lunchCount,teaCount,awayCount,meetCount})=>`
+      <div class="emp-report-row">
+        <div class="avatar" style="background:${colorFor(e)};width:36px;height:36px;border-radius:10px;font-size:13px;flex-shrink:0">${initials(e)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px">${e.fname} ${e.lname}</div>
+          <div style="font-size:11px;color:var(--txt2);margin-top:2px">
+            ${lunchCount?`🍽️ ${lunchCount} lunch  `:''}${teaCount?`☕ ${teaCount} tea  `:''}${awayCount?`🚗 ${awayCount} away  `:''}${meetCount?`📋 ${meetCount} meeting`:''}
+            ${!lunchCount&&!teaCount&&!awayCount&&!meetCount?'No breaks recorded':''}
+          </div>
+          <div class="hours-bar"><div class="hours-fill break-fill" style="width:${Math.min(100,Math.round(breakMins/60*10))}%"></div></div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-family:'DM Mono',monospace;font-weight:600;color:var(--gold);font-size:14px">${fmtMins(breakMins)}</div>
+          <div style="font-size:10px;color:var(--txt2)">total breaks</div>
+        </div>
+      </div>`).join('');
+}
+
+// ── EXPORTS ──
+function exportCSV() {
+  if(!logs.length){toast('No records');return}
+  const rows=[['Employee','ID','Role','Date','Punch In','Punch Out','Duration (mins)','Breaks','Status']];
+  logs.sort((a,b)=>new Date(b.clock_in)-new Date(a.clock_in)).forEach(l=>{
+    const e=employees.find(x=>x.id===l.emp_id)||{fname:'Unknown',lname:'',id:l.emp_id,role:''};
+    const dur=l.clock_out?Math.round((new Date(l.clock_out)-new Date(l.clock_in))/60000):'';
+    const logDate=toEAT(l.clock_in).toISOString().slice(0,10);
+    const bc=activities.filter(a=>a.emp_id===l.emp_id&&a.started_at.startsWith(logDate)&&a.ended_at&&a.activity_type!=='resume').length;
+    rows.push([`${e.fname} ${e.lname}`,l.emp_id,e.role||'',fmtDate(l.clock_in),fmtTimeShort(l.clock_in),l.clock_out?fmtTimeShort(l.clock_out):'',dur,bc,l.clock_out?'Complete':'Active']);
+  });
+  dlCSV(rows,'PearlPunch_TimeCards');
+}
+function exportActivityCSV() {
+  const rows=[['Employee','ID','Date','Activity','Started','Ended','Duration (mins)']];
+  activities.filter(a=>a.activity_type!=='resume').sort((a,b)=>new Date(b.started_at)-new Date(a.started_at)).forEach(a=>{
+    const e=employees.find(x=>x.id===a.emp_id)||{fname:'Unknown',lname:'',id:a.emp_id};
+    const m=ACT_META[a.activity_type]||{label:a.activity_type};
+    const dur=a.ended_at?Math.round((new Date(a.ended_at)-new Date(a.started_at))/60000):'';
+    rows.push([`${e.fname} ${e.lname}`,a.emp_id,fmtDate(a.started_at),m.label,fmtTimeShort(a.started_at),a.ended_at?fmtTimeShort(a.ended_at):'',dur]);
+  });
+  dlCSV(rows,'PearlPunch_ActivityLog');
+}
+function dlCSV(rows,name){
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download=`${name}_${todayStr()}.csv`; a.click();
+  toast('✅ Exported!');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.style.opacity='1'; t.style.transform='translateY(0)';
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(20px)';},2500);
+}
+
+clockTick(); setInterval(clockTick,1000);
+setInterval(()=>{if(document.getElementById('view-live').classList.contains('active'))renderLive();},5000);
+setInterval(refreshAll,60000);
+(async()=>{await fetchAll();renderLive();})();
+</script>
+</body>
+</html>
